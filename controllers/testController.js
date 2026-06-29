@@ -1,0 +1,24 @@
+import jwt from "jsonwebtoken";
+
+export const shouldBeLoggedIn = (req, res) => {
+  console.log(req.userId);
+  res.status(200).json({ message: "You are Authenticated", userId: req.userId });
+};
+
+export const shouldBeAdmin = (req, res) => { 
+  const token = req.cookies.token;
+
+  if (!token) return res.status(401).json({ message: "Not Authenticated!" });
+
+  jwt.verify(token, process.env.JWT_SECRET, (err, payload) => { 
+    if (err) {
+      console.error("Admin verification error:", err.message);
+      return res.status(403).json({ message: "Token is not Valid!" });
+    }
+    if (!payload.isAdmin) {
+      return res.status(403).json({ message: "Not authorized! Admin access required." });
+    }
+    
+    res.status(200).json({ message: "You are Authenticated as Admin", userId: payload.id });
+  });
+};
